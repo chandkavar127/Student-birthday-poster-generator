@@ -81,11 +81,9 @@ Open a **second** terminal in the project root (`Student-birthday-poster-generat
 
 ```powershell
 cd frontend
-npm ci
+npm install
 npm run dev
 ```
-
-> If `npm ci` fails due to lockfile permissions, use `npm install`.
 
 Open the URL printed by Vite (default: `http://localhost:5173`). Vite automatically proxies all `/api` requests to `http://127.0.0.1:8000`.
 
