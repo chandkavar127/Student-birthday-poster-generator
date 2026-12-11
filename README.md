@@ -56,26 +56,11 @@ The workflow tests create a DOCX fixture with embedded photos and verify table o
 
 ## Vercel Deployment
 
-Deploy this repository as two separate Vercel projects connected to the same GitHub repository (no external database required):
+This repository is configured as a single Vercel project using **Vercel Services** ([vercel.json](vercel.json)):
 
-### 1. Backend (`backend/`)
-- **Root Directory**: `backend`
-- **Framework Preset**: FastAPI / Other (auto-detected from `app/main.py` and `backend/vercel.json`)
-- **Environment Variables**:
-  - `FRONTEND_URL`: Production URL of the deployed frontend (e.g. `https://your-frontend.vercel.app`)
-  - `CORS_ORIGINS`: Optional comma-separated list of additional allowed origins
-  - `CORS_ORIGIN_REGEX`: Optional regex for preview origins (e.g. `https://.*\\.vercel\\.app`)
-- **Serverless Notes**:
-  - On Vercel (`VERCEL=1`), `DATA_DIR` defaults to `/tmp/birthday-data` because the deployment bundle filesystem is read-only.
-  - `/tmp` storage is ephemeral per serverless instance; no external database is used.
-  - Vercel serverless request/response payloads are limited to 4.5 MB.
+- **`frontend`** (`frontend/`, Vite): serves the React + TypeScript SPA on `/(.*)`.
+- **`backend`** (`backend/`, FastAPI, entrypoint `app/main.py`): serves all `/api/(.*)` routes on the same domain.
+- **No external database**: on Vercel (`VERCEL=1`), `DATA_DIR` defaults to `/tmp/birthday-data` because the bundle filesystem is read-only (`/tmp` is ephemeral per serverless instance, and Vercel request/response payloads are limited to 4.5 MB).
+- **Local testing**: run `vercel dev` from the repository root (or run `uvicorn app.main:app --reload` + `npm run dev` separately).
 
-### 2. Frontend (`frontend/`)
-- **Root Directory**: `frontend`
-- **Framework Preset**: Vite
-- **Build Command**: `npm run build`
-- **Output Directory**: `dist`
-- **Environment Variables**:
-  - `VITE_API_BASE_URL`: Production URL of the deployed backend (e.g. `https://your-backend.vercel.app`)
-
-Push to `main` on GitHub to trigger automatic Vercel deployments once both projects are linked.
+Push to `main` on GitHub to trigger automatic Vercel deployments once linked.
