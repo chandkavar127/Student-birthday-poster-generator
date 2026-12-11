@@ -1,3 +1,4 @@
+import os
 import shutil
 from pathlib import Path
 from uuid import uuid4
@@ -13,11 +14,22 @@ from .models import GeneratedExport, Student, Template
 from .services.docx_parser import DocxParseError, parse_docx
 from .services.poster_service import generate_pdf, generate_posters
 
+def _cors_origins() -> list[str]:
+    origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    for raw in (os.getenv("FRONTEND_URL", ""), os.getenv("CORS_ORIGINS", "")):
+        for item in raw.split(","):
+            cleaned = item.strip().rstrip("/")
+            if cleaned and cleaned != "*" and cleaned not in origins:
+                origins.append(cleaned)
+    return origins
+
+
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title="Student Birthday Poster Generator", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=_cors_origins(),
+    allow_origin_regex=os.getenv("CORS_ORIGIN_REGEX") or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

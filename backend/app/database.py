@@ -5,7 +5,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 
-DATA_DIR = Path(os.getenv("BIRTHDAY_DATA_DIR", Path(__file__).resolve().parents[1] / "data"))
+_DEFAULT_DATA_DIR = Path("/tmp/birthday-data") if os.getenv("VERCEL") else Path(__file__).resolve().parents[1] / "data"
+DATA_DIR = Path(os.getenv("BIRTHDAY_DATA_DIR", _DEFAULT_DATA_DIR))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 for directory in ("uploads", "photos", "templates", "posters", "pdfs"):
     (DATA_DIR / directory).mkdir(exist_ok=True)

@@ -10,8 +10,16 @@ export type Stats = { students: number; photos: number; departments: number; pos
 export type Generation = { total_students: number; total_posters: number; pages: number; pdf_url: string; posters: string[] }
 export type ExportRecord = { id: number; total_posters: number; pages: number; created_at: string; pdf_url: string; available: boolean }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
+
+export function apiUrl(url: string) {
+  if (!url) return ''
+  if (url.startsWith('http://') || url.startsWith('https://')) return url
+  return `${API_BASE}${url}`
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init)
+  const response = await fetch(apiUrl(url), init)
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     throw new Error(body?.detail || `Request failed (${response.status})`)
@@ -61,5 +69,5 @@ export const api = {
 }
 
 export function assetUrl(url: string | null) {
-  return url ? `${url}?v=${encodeURIComponent(url)}` : ''
+  return url ? `${apiUrl(url)}?v=${encodeURIComponent(url)}` : ''
 }
